@@ -69,7 +69,7 @@
 </head>
 <body>
 
-    <h1>собирай любовь Влалюши!!! Счёт: <span id="score-val">0</span>/15</h1>
+    <h1>собирай любовь владюши!!! Счёт: <span id="score-val">0</span>/15</h1>
     
     <canvas id="gameCanvas" width="450" height="450"></canvas>
 
@@ -82,7 +82,7 @@
 
     <div id="win-message">
         <h2>Любовь победилаааа ❤️</h2>
-        <p>ураааа кооотя я так сильно тебя люблюююю</p>
+        <p>Ураааа кооотенька моя умничкааа</p>
         <button onclick="location.reload()" style="padding: 8px 15px; background: #d63384; color: white; border: none; border-radius: 5px; cursor: pointer;">Играть снова</button>
     </div>
 
@@ -92,7 +92,6 @@
         const scoreVal = document.getElementById("score-val");
         const winMessage = document.getElementById("win-message");
 
-        // Увеличенный размер клетки (с 20 до 30), чтобы всё было крупнее
         const gridSize = 30;
         const tileCount = canvas.width / gridSize;
 
@@ -124,7 +123,6 @@
             }
         }
 
-        // Рисуем шахматные клеточки как в Google Змейке
         function drawBackground() {
             for (let row = 0; row < tileCount; row++) {
                 for (let col = 0; col < tileCount; col++) {
@@ -141,7 +139,6 @@
         function drawSnake() {
             snake.forEach((part, index) => {
                 if (index === 0) {
-                    // Круглая большая голова с твоим лицом
                     ctx.save();
                     ctx.beginPath();
                     ctx.arc(part.x * gridSize + gridSize/2, part.y * gridSize + gridSize/2, gridSize/2, 0, Math.PI * 2);
@@ -149,7 +146,6 @@
                     ctx.drawImage(myFaceImg, part.x * gridSize, part.y * gridSize, gridSize, gridSize);
                     ctx.restore();
                 } else {
-                    // Крупные милые розовые кружочки хвоста
                     ctx.fillStyle = "#ff6584";
                     ctx.beginPath();
                     ctx.arc(part.x * gridSize + gridSize/2, part.y * gridSize + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2);
@@ -159,7 +155,6 @@
         }
 
         function drawApple() {
-            // Круглое крупное фото цели (её лицо/сердечко)
             ctx.save();
             ctx.beginPath();
             ctx.arc(apple.x * gridSize + gridSize/2, apple.y * gridSize + gridSize/2, gridSize/2, 0, Math.PI * 2);
@@ -194,11 +189,13 @@
         function checkCollision() {
             const head = snake[0];
             
-            if (head.x < 0) head.x = tileCount - 1;
-            if (head.x >= tileCount) head.x = 0;
-            if (head.y < 0) head.y = tileCount - 1;
-            if (head.y >= tileCount) head.y = 0;
+            // Если врезался в любую из стен — игра сбрасывается заново
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                resetGame();
+                return;
+            }
 
+            // Врезался в свой хвост
             for (let i = 1; i < snake.length; i++) {
                 if (head.x === snake[i].x && head.y === snake[i].y) {
                     resetGame();
@@ -227,7 +224,7 @@
             if (dir === 'right' && dx === 0) { dx = 1; dy = 0; }
         }
 
-        gameInterval = setInterval(drawGame, 160); // Скорость движения
+        gameInterval = setInterval(drawGame, 160);
     </script>
 </body>
 </html>

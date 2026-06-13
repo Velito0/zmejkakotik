@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Змейка Любви 🤍</title>
+    <style>
+        body {
+            background-color: #ffe6eb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        h1 {
+            color: #d63384;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        #score {
+            font-size: 20px;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+        canvas {
+            background-color: #ffffff;
+            border: 4px solid #ffb3c1;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        #win-message {
+            display: none;
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid #d63384;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        #win-message h2 { color: #d63384; margin: 0 0 10px 0; }
+        /* Кнопки управления для телефона */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            grid-gap: 10px;
+            margin-top: 20px;
+        }
+        .btn {
+            background: #ffb3c1;
+            border: none;
+            color: white;
+            font-size: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn:active { background: #d63384; }
+        .up { grid-column: 2; }
+        .left { grid-column: 1; grid-row: 2; }
+        .down { grid-column: 2; grid-row: 2; }
+        .right { grid-column: 3; grid-row: 2; }
+    </style>
+</head>
+<body>
+
+    <h1>собирай любовь владика Счёт: <span id="score-val">0</span></h1>
+    
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+    <!-- Кнопки для игры со смартфона -->
+    <div class="controls">
+        <button class="btn up" onclick="changeDirection('up')">▲</button>
+        <button class="btn left" onclick="changeDirection('left')">◀</button>
+        <button class="btn down" onclick="changeDirection('down')">▼</button>
+        <button class="btn right" onclick="changeDirection('right')">▶</button>
+    </div>
+
+    <div id="win-message">
+        <h2>Любовь Победилаааа ❤️</h2>
+        <p>Ураааа кооотя я так сильно тебя люблюююю</p>
+        <button onclick="location.reload()" style="padding: 8px 15px; background: #d63384; color: white; border: none; border-radius: 5px; cursor: pointer;">Играть снова</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreVal = document.getElementById("score-val");
+        const winMessage = document.getElementById("win-message");
+
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+
+        // --- НАСТРОЙКА КАРТИНОК ---
+        const myFaceImg = new Image();
+        
+        myFaceImg.src = "https://i.ibb.co/S4qvW98q/IMG-5652.jpg"; 
+
+        const loveImg = new Image();
+        
+        loveImg.src = "https://i.ibb.co/cfRf8p8/IMG-5654.png"; 
+        // --------------------------
+
+        let snake = [{x: 10, y: 10}];
+        let apple = {x: 5, y: 5};
+        let dx = 0;
+        let dy = 0;
+        let score = 0;
+        const winScore = 15; // Сколько сердечек надо собрать для победы
+
+        function drawGame() {
+            clearCanvas();
+            moveSnake();
+            checkCollision();
+            drawApple();
+            drawSnake();
+            
+            if (score >= winScore) {
+                winMessage.style.display = "block";
+                return;
+            }
+            setTimeout(drawGame, 150); // Скорость игры
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawSnake() {
+            snake.forEach((part, index) => {
+                if (index === 0) {
+                    // Рисуем твою голову вместо первого элемента змейки
+                    ctx.drawImage(myFaceImg, part.x * gridSize, part.y * gridSize, gridSize, gridSize);
+                } else {
+                    // Хвост змейки — милые розовые кружочки
+                    ctx.fillStyle = "#ff6584";
+                    ctx.beginPath();
+                    ctx.arc(part.x * gridSize + gridSize/2, part.y * gridSize + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        function drawApple() {
+            ctx.drawImage(loveImg, apple.x * gridSize, apple.y * gridSize, gridSize, gridSize);
+        }
+
+        function moveSnake() {
+            if (dx === 0 && dy === 0) return; // Игра не начнется, пока не нажмешь стрелочку
+            
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            snake.unshift(head);
+
+            if (head.x === apple.x && head.y === apple.y) {
+                score++;
+                scoreVal.innerText = score;
+                generateApple();
+            } else {
+                snake.pop();
+            }
+        }
+
+        function generateApple() {
+            apple.x = Math.floor(Math.random() * tileCount);
+            apple.y = Math.floor(Math.random() * tileCount);
+            // Проверка, чтобы сердечко не спавнилось на змейке
+            snake.forEach(part => {
+                if (part.x === apple.x && part.y === apple.y) generateApple();
+            });
+        }
+
+        function checkCollision() {
+            const head = snake[0];
+            
+            // Стенки (телепортация на противоположную сторону, чтобы игра была проще)
+            if (head.x < 0) head.x = tileCount - 1;
+            if (head.x >= tileCount) head.x = 0;
+            if (head.y < 0) head.y = tileCount - 1;
+            if (head.y >= tileCount) head.y = 0;
+
+            // Врезался в свой хвост
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    resetGame();
+                }
+            }
+        }
+
+        function resetGame() {
+            snake = [{x: 10, y: 10}];
+            dx = 0; dy = 0;
+            score = 0;
+            scoreVal.innerText = score;
+        }
+
+        // Управление с клавиатуры ПК
+        window.addEventListener("keydown", e => {
+            if (e.key === "ArrowUp" && dy === 0) { dx = 0; dy = -1; }
+            if (e.key === "ArrowDown" && dy === 0) { dx = 0; dy = 1; }
+            if (e.key === "ArrowLeft" && dx === 0) { dx = -1; dy = 0; }
+            if (e.key === "ArrowRight" && dx === 0) { dx = 1; dy = 0; }
+        });
+
+        // Управление кнопками телефона
+        function changeDirection(dir) {
+            if (dir === 'up' && dy === 0) { dx = 0; dy = -1; }
+            if (dir === 'down' && dy === 0) { dx = 0; dy = 1; }
+            if (dir === 'left' && dx === 0) { dx = -1; dy = 0; }
+            if (dir === 'right' && dx === 0) { dx = 1; dy = 0; }
+        }
+
+        drawGame();
+    </script>
+</body>
+</html>
